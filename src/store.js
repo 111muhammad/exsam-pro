@@ -1,5 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { api } from "./api";
+import { api } from "./api.js";
 
 export const store = configureStore({
   reducer: {
