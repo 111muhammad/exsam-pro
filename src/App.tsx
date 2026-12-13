@@ -487,12 +487,12 @@ function App() {
   if (user && isAdmin) {
     return (
       <div className="app">
-        <header>
+        <header className="header">
           <h1>EXAM PRO</h1>
           <p>Admin idarəetmə paneli</p>
         </header>
 
-        <main>
+        <main className="main">
           <h2>Xoş gəlmisən, Admin!</h2>
 
           <div className="cards">
