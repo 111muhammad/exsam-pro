@@ -675,16 +675,37 @@ function App() {
   if (user) {
     return (
       <div className="app">
-        <header>
-          <h1>EXAM PRO</h1>
-          <p>Şagird kabineti</p>
-        </header>
+        <header className="header">
+  <h1>EXAM PRO</h1>
+  <p>Şagird kabineti</p>
+</header>
 
-        <main>
-          <h2>Xoş gəlmisən, {user.name}!</h2>
-          <p>Soyad: {user.surname}</p>
-          <p>Sinif: {user.grade}</p>
-          <p>E-poçt: {user.email}</p>
+        <main className="main">
+  <div className="profile-card">
+    <h2>Xoş gəlmisən, {user.name}! 👋</h2>
+
+    <div className="profile-grid">
+      <div className="profile-item">
+        <span>AD</span>
+        <strong>{user.name}</strong>
+      </div>
+
+      <div className="profile-item">
+        <span>SOYAD</span>
+        <strong>{user.surname}</strong>
+      </div>
+
+      <div className="profile-item">
+        <span>SİNİF</span>
+        <strong>{user.grade}-ci sinif</strong>
+      </div>
+
+      <div className="profile-item">
+        <span>E-POÇT</span>
+        <strong>{user.email}</strong>
+      </div>
+    </div>
+  </div>
 
           <div className="cards">
             <button onClick={loadPublishedTests}>Sınaqlar</button>
@@ -763,7 +784,9 @@ function App() {
             </section>
           )}
 
-          <button onClick={logout}>Çıxış</button>
+          <button className="logout-button" onClick={logout}>
+  Çıxış
+</button>
         </main>
       </div>
     );
