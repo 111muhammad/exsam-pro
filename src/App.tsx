@@ -15,8 +15,8 @@ import {
   addDoc, deleteDoc, updateDoc, query, where,
   serverTimestamp, deleteField
 } from "firebase/firestore";
-
-function App() {
+import { Routes, Route, Navigate } from "react-router-dom";
+function AppContent() {
   const [mode, setMode] = useState("register");
   const [user, setUser] = useState(null);
   const [uid, setUid] = useState("");
@@ -863,5 +863,12 @@ function App() {
     </div>
   );
 }
-
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<AppContent />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
 export default App;
