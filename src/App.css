@@ -182,3 +182,74 @@ footer {
   cursor: pointer;
   font-size: 15px;
 }
+/* Şagird paneli və bütün səhifələr üçün düzəliş */
+* {
+  overflow-wrap: break-word;
+}
+
+html,
+body {
+  width: 100%;
+  overflow-x: hidden;
+}
+
+.app {
+  width: 100%;
+  overflow-x: hidden;
+}
+
+main,
+header,
+section {
+  max-width: 100%;
+}
+
+.main {
+  width: 100%;
+  padding: 25px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.main > * {
+  max-width: 100%;
+}
+
+.main p,
+.main h2,
+.main h3 {
+  line-height: 1.6;
+}
+
+.main button,
+.main input,
+.main select {
+  max-width: 100%;
+}
+
+@media (max-width: 650px) {
+  .main {
+    padding: 16px;
+    margin: 20px auto;
+  }
+
+  .header {
+    padding: 28px 15px;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .cards button {
+    width: 100%;
+    padding: 20px 14px;
+    white-space: normal;
+  }
+
+  footer {
+    padding: 20px 12px;
+    line-height: 1.6;
+  }
+}
