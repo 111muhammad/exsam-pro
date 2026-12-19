@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, FormEvent } from "react";
 import "./App.css";
 import { auth, db } from "./firebase";
 
@@ -16,8 +16,26 @@ import {
 } from "firebase/firestore";
 
 function App() {
+  type AppUser = {
+  [key: string]: any;
+  name?: string;
+  surname?: string;
+  grade?: string;
+  email?: string;
+  uid?: string;
+};
+
+type AppItem = {
+  [key: string]: any;
+  id: string;
+};
+
+type AppQuestion = AppItem & {
+  question: string;
+  options: Record<string, string>;
+};
   const [mode, setMode] = useState("register");
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState<AppUser | null>(null);
   const [uid, setUid] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
 
@@ -27,10 +45,10 @@ function App() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const [students, setStudents] = useState([]);
-  const [tests, setTests] = useState([]);
-  const [questions, setQuestions] = useState([]);
-  const [results, setResults] = useState([]);
+  const [students, setStudents] = useState<AppItem[]>([]);
+  const [tests, setTests] = useState<AppItem[]>([]);
+  const [questions, setQuestions] = useState<AppQuestion[]>([]);
+  const [results, setResults] = useState<AppItem[]>([]);
 
   const [testTitle, setTestTitle] = useState("");
   const [testSubject, setTestSubject] = useState("Riyaziyyat");
@@ -38,9 +56,9 @@ function App() {
   const [testDuration, setTestDuration] = useState("60");
   const [testPublished, setTestPublished] = useState(false);
 
-  const [selectedTest, setSelectedTest] = useState(null);
-  const [activeTest, setActiveTest] = useState(null);
-  const [answers, setAnswers] = useState({});
+  const [selectedTest, setSelectedTest] = useState<AppItem | null>(null);
+  const [activeTest, setActiveTest] = useState<AppItem | null>(null);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
   const [remaining, setRemaining] = useState(0);
 
   const [questionText, setQuestionText] = useState("");
@@ -64,7 +82,6 @@ function App() {
         setPage("");
         return;
       }
-
       setUid(currentUser.uid);
 
       try {
@@ -82,7 +99,7 @@ function App() {
             name: currentUser.displayName || "İstifadəçi",
             surname: "",
             grade: "",
-            email: currentUser.email
+           email: currentUser.email || ""
           });
         }
       } catch (e) {
@@ -104,50 +121,50 @@ function App() {
     return () => clearTimeout(timer);
   }, [activeTest, remaining]);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  e.preventDefault();
+  setError("");
+  setLoading(true);
 
-    try {
-      if (mode === "register") {
-        if (password.length < 6) {
-          throw new Error("Şifrə ən azı 6 simvol olmalıdır.");
-        }
-
-        const result = await createUserWithEmailAndPassword(
-          auth, email.trim(), password
-        );
-
-        const data = {
-          uid: result.user.uid,
-          name: name.trim(),
-          surname: surname.trim(),
-          grade,
-          email: email.trim(),
-          createdAt: serverTimestamp()
-        };
-
-        await setDoc(doc(db, "users", result.user.uid), data);
-        setUser(data);
-      } else {
-        await signInWithEmailAndPassword(
-          auth, email.trim(), password
-        );
+  try {
+    if (mode === "register") {
+      if (password.length < 6) {
+        throw new Error("Şifrə ən azı 6 simvol olmalıdır.");
       }
-    } catch (e) {
-      const messages = {
-        "auth/email-already-in-use": "Bu e-poçt artıq qeydiyyatdan keçib.",
-        "auth/invalid-email": "E-poçt düzgün deyil.",
-        "auth/invalid-credential": "E-poçt və ya şifrə yanlışdır.",
-        "auth/weak-password": "Şifrə ən azı 6 simvol olmalıdır."
+
+      const result = await createUserWithEmailAndPassword(
+        auth, email.trim(), password
+      );
+
+      const data = {
+        uid: result.user.uid,
+        name: name.trim(),
+        surname: surname.trim(),
+        grade,
+        email: email.trim(),
+        createdAt: serverTimestamp()
       };
 
-      setError(messages[e.code] || e.message);
-    } finally {
-      setLoading(false);
+      await setDoc(doc(db, "users", result.user.uid), data);
+      setUser(data);
+    } else {
+      await signInWithEmailAndPassword(
+        auth, email.trim(), password
+      );
     }
-  };
+  } catch (e: any) {
+    const messages: Record<string, string> = {
+      "auth/email-already-in-use": "Bu e-poçt artıq qeydiyyatdan keçib.",
+      "auth/invalid-email": "E-poçt düzgün deyil.",
+      "auth/invalid-credential": "E-poçt və ya şifrə yanlışdır.",
+      "auth/weak-password": "Şifrə ən azı 6 simvol olmalıdır."
+    };
+
+    setError(messages[e.code] || e.message);
+  } finally {
+    setLoading(false);
+  }
+};
 
   const loadStudents = async () => {
     try {
@@ -182,7 +199,7 @@ function App() {
 
       setTests(
         snap.docs
-          .map(d => ({ id: d.id, ...d.data() }))
+          .map(d => ({ id: d.id, ...d.data() } as AppItem))
           .filter(t => String(t.grade) === String(user?.grade))
       );
 
@@ -193,7 +210,7 @@ function App() {
     }
   };
 
-  const createTest = async (e) => {
+  const createTest = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     try {
@@ -218,7 +235,7 @@ function App() {
   };
 
   // Köhnə sualları qoruyaraq cavabları ayrıca kolleksiyaya köçürür.
-  const openQuestions = async (test) => {
+  const openQuestions = async (test: AppItem) => {
     setSelectedTest(test);
     setError("");
 
@@ -227,7 +244,7 @@ function App() {
         collection(db, "tests", test.id, "questions")
       );
 
-      const list = [];
+      const list: AppQuestion[] = [];
 
       for (const questionDoc of snap.docs) {
         const data = questionDoc.data();
@@ -247,7 +264,7 @@ function App() {
           delete data.correctAnswer;
         }
 
-        list.push({ id: questionDoc.id, ...data });
+        list.push({ id: questionDoc.id, ...data } as AppQuestion);
       }
 
       setQuestions(list);
@@ -258,7 +275,7 @@ function App() {
     }
   };
 
-  const createQuestion = async (e) => {
+  const createQuestion = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (!selectedTest) return;
@@ -312,7 +329,7 @@ function App() {
     }
   };
 
-  const togglePublish = async (test) => {
+  const togglePublish = async (test: AppItem) => {
     try {
       await updateDoc(doc(db, "tests", test.id), {
         published: !test.published
@@ -323,8 +340,9 @@ function App() {
     }
   };
 
-  const removeQuestion = async (id) => {
+  const removeQuestion = async (id: string) => {
     if (!window.confirm("Sual silinsin?")) return;
+    if (!selectedTest) return;
 
     try {
       await deleteDoc(
@@ -341,7 +359,7 @@ function App() {
     }
   };
 
-  const removeTest = async (id) => {
+  const removeTest = async (id: string) => {
     if (!window.confirm("Sınaq silinsin?")) return;
 
     try {
@@ -352,16 +370,16 @@ function App() {
     }
   };
 
-  const startTest = async (test) => {
+  const startTest = async (test: AppItem) => {
     try {
       const snap = await getDocs(
         collection(db, "tests", test.id, "questions")
       );
 
       const list = snap.docs.map(d => ({
-        id: d.id,
-        ...d.data()
-      }));
+  id: d.id,
+  ...d.data()
+} as AppQuestion));
 
       if (!list.length) {
         setError("Bu sınaqda hələ sual yoxdur.");
@@ -383,6 +401,7 @@ function App() {
   // Şagird cavabları göndərir. Qiymətləndirmə admin tərəfindən aparılır.
   const finishTest = async () => {
     if (!activeTest) return;
+    if (!user) return;
 
     try {
       await addDoc(collection(db, "results"), {
@@ -436,7 +455,7 @@ function App() {
   };
 
   // Admin cavab açarlarını oxuyur və nəticəni hesablayır.
-  const gradeResult = async (result) => {
+  const gradeResult = async (result: AppItem) => {
     try {
       let score = 0;
 
@@ -477,21 +496,22 @@ function App() {
     setMode("login");
   };
 
-  const formatTime = (seconds) => {
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    return `${m}:${String(s).padStart(2, "0")}`;
-  };
+  const formatTime = (seconds: number) => {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
+};
 
   if (user && isAdmin) {
     return (
-      <div className="app">
-        <header>
+      <div className="app" >
+        <header className="header">
           <h1>EXAM PRO</h1>
           <p>Admin idarəetmə paneli</p>
         </header>
 
-        <main>
+
+        <main className="main">
           <h2>Xoş gəlmisən, Admin!</h2>
 
           <div className="cards">
@@ -506,7 +526,7 @@ function App() {
           {page === "Yeni sınaq" && (
             <section>
               <h3>Yeni sınaq</h3>
-              <form className="auth-form" onSubmit={createTest}>
+              <form className="auth-form create-test-form" onSubmit={createTest}>
                 <input
                   placeholder="Sınağın adı"
                   value={testTitle}
@@ -672,14 +692,14 @@ function App() {
   }
 
   if (user) {
-    return (
-      <div className="app">
-        <header>
-          <h1>EXAM PRO</h1>
-          <p>Şagird kabineti</p>
-        </header>
+  return (
+    <div className="app">
+      <header className="header">
+        <h1>EXAM PRO</h1>
+        <p>Şagird kabineti</p>
+      </header>
 
-        <main>
+        <main className="main">
           <h2>Xoş gəlmisən, {user.name}!</h2>
           <p>Soyad: {user.surname}</p>
           <p>Sinif: {user.grade}</p>
@@ -770,12 +790,12 @@ function App() {
 
   return (
     <div className="app">
-      <header>
+      <header className="header">
         <h1>EXAM PRO</h1>
         <p>Gələcəyinə bizimlə hazırlaş!</p>
       </header>
 
-      <main>
+      <main className="main">
         <h2>{mode === "register" ? "Qeydiyyat" : "Hesaba giriş"}</h2>
 
         <form className="auth-form" onSubmit={handleSubmit}>
