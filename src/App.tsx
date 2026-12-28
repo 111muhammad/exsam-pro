@@ -177,6 +177,20 @@ type AppQuestion = AppItem & {
     }
   };
 
+  // Admin şagirdi siyahıdan silir (giriş hesabı Authentication-da qalır).
+  const removeStudent = async (student: AppItem) => {
+    if (!window.confirm(`${student.name} ${student.surname} silinsin?`)) return;
+
+    try {
+      await deleteDoc(doc(db, "users", student.id));
+      setStudents(prev => prev.filter(s => s.id !== student.id));
+      setError("");
+    } catch (e) {
+      console.error(e);
+      setError("Şagird silinmədi. Firestore qaydalarını yoxlayın.");
+    }
+  };
+
   const loadTests = async () => {
     try {
       const snap = await getDocs(collection(db, "tests"));
@@ -668,6 +682,9 @@ type AppQuestion = AppItem & {
                   <p>{s.name} {s.surname}</p>
                   <p>Sinif: {s.grade}</p>
                   <p>{s.email}</p>
+                  {s.id !== uid && (
+                    <button onClick={() => removeStudent(s)}>Sil</button>
+                  )}
                   <hr />
                 </div>
               ))}
