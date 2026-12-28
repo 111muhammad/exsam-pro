@@ -454,6 +454,20 @@ type AppQuestion = AppItem & {
     }
   };
 
+  // Admin seçdiyi nəticəni silir.
+  const removeResult = async (result: AppItem) => {
+    if (!window.confirm(`${result.studentName} - "${result.testTitle}" nəticəsi silinsin?`)) return;
+
+    try {
+      await deleteDoc(doc(db, "results", result.id));
+      setResults(prev => prev.filter(r => r.id !== result.id));
+      setError("");
+    } catch (e) {
+      console.error(e);
+      setError("Nəticə silinmədi. Firestore qaydalarını yoxlayın.");
+    }
+  };
+
   // Admin cavab açarlarını oxuyur və nəticəni hesablayır.
   const gradeResult = async (result: AppItem) => {
     try {
@@ -679,6 +693,7 @@ type AppQuestion = AppItem & {
                       Cavabları yoxla və qiymətləndir
                     </button>
                   )}
+                  <button onClick={() => removeResult(r)}>Sil</button>
                   <hr />
                 </div>
               ))}
