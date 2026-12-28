@@ -439,3 +439,96 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+/* ===== Yeni dizayn və mobil görünüş ===== */
+#root { width: 100%; border: 0; }
+html { -webkit-text-size-adjust: 100%; }
+.main { max-width: 900px; overflow-wrap: anywhere; }
+.main section > div {
+  background: #fff;
+  border: 1px solid #e1e7f0;
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 14px;
+  text-align: left;
+  box-shadow: 0 6px 18px rgba(8, 19, 41, .06);
+}
+.main section > div hr { display: none; }
+.main section > div h4 { margin-top: 0; }
+.main section button {
+  min-height: 44px;
+  margin: 6px 6px 0 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: #172b50;
+  color: #fff;
+  font-weight: 700;
+}
+.main section > div label {
+  display: flex !important;
+  gap: 10px;
+  align-items: center;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #dbe2ee;
+  border-radius: 10px;
+  text-align: left;
+  color: #17213b;
+}
+.main section > div label:has(input:checked) { border-color: #c9a34d; background: #fdf7e8; }
+/* Sınaq zamanı taymer yuxarıda qalır */
+.main section > h2 {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: #172b50;
+  color: #f0d48a;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+@media (max-width: 600px) {
+  .header { padding: 22px 12px; }
+  .header h1 { font-size: 28px; letter-spacing: 3px; margin: 0; }
+  .header p { font-size: 13px; margin-top: 4px; }
+  .main { margin: 0 auto; padding: 16px 12px 32px; }
+  .main h2 { font-size: 22px; }
+  .main h3 { font-size: 19px; margin-bottom: 14px; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 18px 0; }
+  .cards button { min-height: 96px; padding: 12px 6px; font-size: 14px; border-radius: 14px; }
+  .cards button::before { font-size: 26px; margin-bottom: 6px; }
+  .cards button:hover { transform: none; }
+  .auth-form { width: 100%; padding: 16px; }
+  .auth-form input:not([type="checkbox"]),
+  .auth-form select,
+  .auth-form textarea { width: 100%; font-size: 16px; min-height: 46px; }
+  .auth-form button, .main section button, .main > button:not(.switch-button) { width: 100%; }
+}
+
+/* ===== Bənövşəyi mövzu ===== */
+:root, body { background: #f6f2ff; color: #2a1b4d; }
+.header { background: linear-gradient(135deg, #5b21b6, #9333ea 55%, #ec4899); border: 0; border-radius: 0 0 28px 28px; box-shadow: 0 12px 30px rgba(124, 58, 237, .3); }
+.header h1 { text-shadow: none; }
+.header p { color: #fde7ff; }
+.main h2, .main h3, .main h4 { color: #3b1d78; }
+.cards button { border: 0; color: #fff; background: linear-gradient(145deg, #7c3aed, #a855f7); box-shadow: 0 10px 22px rgba(124, 58, 237, .25); }
+.cards button:nth-child(2) { background: linear-gradient(145deg, #db2777, #f472b6); }
+.cards button:nth-child(3) { background: linear-gradient(145deg, #4f46e5, #818cf8); }
+.cards button:nth-child(4) { background: linear-gradient(145deg, #ea580c, #fb923c); }
+.cards button:hover { color: #fff; filter: brightness(1.08); }
+.main section > div { border-color: #e9ddff; }
+.main section button, .auth-form button, .main > button:not(.switch-button) { background: linear-gradient(90deg, #7c3aed, #c026d3); color: #fff; border: 0; border-radius: 999px; }
+.main section > h2 { background: #3b1d78; color: #fff; }
+.main section > div label { border-color: #e9ddff; color: #2a1b4d; }
+.main section > div label:has(input:checked) { border-color: #9333ea; background: #f3e8ff; }
+input[type="radio"], input[type="checkbox"] { accent-color: #9333ea; }
+.switch-button { color: #7c3aed; }
+
+/* ===== Arxa fon ===== */
+body, #root, .app, .main { background: transparent; }
+:root {
+  min-height: 100%;
+  background:
+    radial-gradient(circle, rgba(124, 58, 237, .18) 1.5px, transparent 2px) 0 0 / 22px 22px,
+    linear-gradient(160deg, #ddd6fe 0%, #fbcfe8 50%, #c7d2fe 100%);
+}
