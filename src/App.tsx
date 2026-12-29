@@ -191,6 +191,19 @@ type AppQuestion = AppItem & {
     }
   };
 
+  // Admin şagirdə sınaq icazəsi verir və ya geri alır.
+  const toggleAccess = async (student: AppItem) => {
+    try {
+      const allowed = !student.allowed;
+      await updateDoc(doc(db, "users", student.id), { allowed });
+      setStudents(prev => prev.map(s => s.id === student.id ? { ...s, allowed } : s));
+      setError("");
+    } catch (e) {
+      console.error(e);
+      setError("İcazə dəyişdirilmədi. Firestore qaydalarını yoxlayın.");
+    }
+  };
+
   const loadTests = async () => {
     try {
       const snap = await getDocs(collection(db, "tests"));
@@ -386,6 +399,13 @@ type AppQuestion = AppItem & {
 
   const startTest = async (test: AppItem) => {
     try {
+      // İcazəni hər dəfə bazadan yoxlayırıq ki, yenidən giriş lazım olmasın.
+      const me = await getDoc(doc(db, "users", uid));
+      if (me.data()?.allowed !== true) {
+        setError("Bu sınaq bağlıdır. İcazə üçün admin ilə əlaqə saxlayın.");
+        return;
+      }
+
       const snap = await getDocs(
         collection(db, "tests", test.id, "questions")
       );
@@ -682,6 +702,10 @@ type AppQuestion = AppItem & {
                   <p>{s.name} {s.surname}</p>
                   <p>Sinif: {s.grade}</p>
                   <p>{s.email}</p>
+                  <p>{s.allowed ? "✅ İcazə verilib" : "🔒 Bağlıdır"}</p>
+                  <button onClick={() => toggleAccess(s)}>
+                    {s.allowed ? "İcazəni ləğv et" : "İcazə ver"}
+                  </button>
                   {s.id !== uid && (
                     <button onClick={() => removeStudent(s)}>Sil</button>
                   )}
